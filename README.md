@@ -75,12 +75,29 @@ Both shapes are kept in lockstep. Every guard `isFoo` named export has a matchin
 | --- | --- | --- | --- |
 | any non-null object, arrays included (lodash's `isObjectLike`) | `isObjectLike` / `isObjectLoose` | `{}`, `[]`, class instances, `Map`, `Date`, boxed primitives | functions, `null`, primitives |
 | a non-null object that is not an array | `isObject` / `isObj` | `{}`, class instances, `Map`, `Date`, `Math`, boxed primitives | arrays, functions, `null`, primitives, revoked proxies |
+| the same non-array object check, with string-keyed fields typed as `unknown` | `isRecordLike` | same as `isObject` | same as `isObject` |
 | a plain object: a literal, `Object.create(null)`, parsed JSON | `isPlainObject` / `isPojo` | `{}`, `Object.create(null)`, `Math`, `JSON` | class instances, `Map`, `Date`, arrays, another realm's `{}` |
 | an object whose `toString` tag is `Object`, from any realm | `isObjectStrict` (deprecated, 0.4.0: use `isPlainObject`) | `{}`, class instances, another realm's `{}` | `Map`, `Date`, `Math`, arrays, a string `Symbol.toStringTag` other than `"Object"` (it reads the tag, so a tag getter runs) |
 | an array, from any realm | `isArray` / `isArr` | arrays, proxies of arrays | revoked proxies |
 | a function or class | `isFunction` / `isFunc` | functions, classes | everything else |
 
 `isObject` is **not** lodash's `isObject`: lodash's is also true for functions and arrays. For that, write `isObjectLike(x) || isFunction(x)`. The full table over 28 awkward values (proxies, other realms, boxed primitives) is in [docs/DESIGN.md](https://github.com/iWhatty/nanotypes/blob/main/docs/DESIGN.md#3-decision-table).
+
+Use `isRecordLike` when you need to read a property from an `unknown` payload. The guard checks the container shape. Validate each field before using it.
+
+```ts
+import { isRecordLike, isSafeInteger } from 'nanotypes';
+
+function readCount(payload: unknown): number | null {
+  if (!isRecordLike(payload)) return null;
+  const count = payload.count;
+  return isSafeInteger(count) && count >= 0 ? count : null;
+}
+```
+
+### Safe integers
+
+`isSafeInteger` uses `Number.isSafeInteger`. It accepts integers from `Number.MIN_SAFE_INTEGER` to `Number.MAX_SAFE_INTEGER`, inclusive. It rejects numeric strings and unsafe integers such as `2 ** 53`, which `isInteger` accepts. `isNumberSafe` checks for a number other than `NaN` and accepts infinity.
 
 ### Null and undefined
 
@@ -241,6 +258,7 @@ This means IDEs narrow types correctly, fewer `as` casts, fewer `@ts-ignore` com
 | `isNumberSafe` | `NumberSafe` | kept (`NaN`) |
 | `isFiniteNumber` (`isFinite`) | `FiniteNumber` | kept (`NaN`, `Infinity`) |
 | `isInteger` | `Integer` (also a `FiniteNumber`) | kept (`1.5`) |
+| `isSafeInteger` | `SafeInteger` (also an `Integer`) | kept (`2 ** 53`) |
 | `isPositiveNumber` / `isNegativeNumber` | `PositiveNumber` / `NegativeNumber` | kept |
 | `isNonEmptyString` | `NonEmptyString` | kept (`''`) |
 | `isContentEditable` | `ContentEditableElement` | `HTMLElement` kept |

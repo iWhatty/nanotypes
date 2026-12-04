@@ -46,6 +46,7 @@ import {
     isPositiveNumber,
     isNegativeNumber,
     isInteger,
+    isSafeInteger,
     isFiniteNumber,
     isMap, isSet, isWeakMap, isWeakSet,
     isDate, isRegExp,
@@ -178,6 +179,8 @@ export function assertObject(x) {
     if (!isObject(x)) throw new TypeError(`Expected object, got ${describe.value(x)}`);
 }
 export const assertObj = assertObject;
+/** Same assertion as `assertObject`, with a record-like type. */
+export const assertRecordLike = assertObject;
 
 /**
  * @deprecated Use `assertPlainObject` (0.4.0). Kept, unchanged.
@@ -242,6 +245,11 @@ export function assertNegativeNumber(x) {
 /** @param {unknown} x */
 export function assertInteger(x) {
     if (!isInteger(x)) throw new TypeError(`Expected integer, got ${describe.value(x)}`);
+}
+
+/** @param {unknown} x */
+export function assertSafeInteger(x) {
+    if (!isSafeInteger(x)) throw new TypeError(`Expected safeInteger, got ${describe.value(x)}`);
 }
 
 /** @param {unknown} x */

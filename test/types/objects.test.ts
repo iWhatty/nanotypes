@@ -19,12 +19,14 @@ import {
   assertObject,
   assertObjectLike,
   assertObjectLoose,
+  assertRecordLike,
   assertType,
   is,
   isObj,
   isObject,
   isObjectLike,
   isObjectLoose,
+  isRecordLike,
   type NonEmptyString,
 } from '../../dist/index.js';
 
@@ -35,6 +37,25 @@ type IfStrict<S, L> = StrictNulls extends true ? S : L;
 
 class Widget { size = 1; }
 type Entry = { key: string };
+
+declare const payload: unknown;
+if (isRecordLike(payload)) expectType<Equal<typeof payload.field, unknown>>();
+if (is.recordLike(payload)) expectType<Equal<typeof payload['field'], unknown>>();
+
+declare const classOrArray: Widget | string[];
+if (isRecordLike(classOrArray)) {
+  expectType<Equal<typeof classOrArray.size, number>>();
+  expectType<Equal<typeof classOrArray.extra, unknown>>();
+} else {
+  expectType<Equal<typeof classOrArray, Widget | string[]>>();
+}
+
+declare const assertPayload: unknown;
+assertRecordLike(assertPayload);
+expectType<Equal<typeof assertPayload.field, unknown>>();
+declare const namespaceAssertPayload: unknown;
+assertType.recordLike(namespaceAssertPayload);
+expectType<Equal<typeof namespaceAssertPayload.field, unknown>>();
 
 // --- arrays leave isObject's true branch and stay in its else branch ---
 declare const listOrText: string[] | string;

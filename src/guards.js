@@ -144,6 +144,8 @@ export const isObject = (x) => {
     }
 };
 export const isObj = isObject;
+/** Same check as `isObject`, with a type that supports reading string-keyed fields. */
+export const isRecordLike = isObject;
 
 // `Object.prototype.toString` gives "[object Object]": true for object
 // literals, null-prototype objects, and class instances without a
@@ -213,6 +215,9 @@ export const isNonEmptyString = (x) => typeof x === 'string' && x.length > 0;
 export const isPositiveNumber = (x) => isNumberSafe(x) && x > 0;
 export const isNegativeNumber = (x) => isNumberSafe(x) && x < 0;
 export const isInteger = (x) => Number.isInteger(x);
+
+/** A safe integer, as defined by `Number.isSafeInteger`. */
+export const isSafeInteger = (x) => Number.isSafeInteger(x);
 
 /** A number that is not `NaN` or +/-`Infinity`, like `Number.isFinite`. No coercion: `isFiniteNumber('1')` is false. */
 export const isFiniteNumber = (x) => Number.isFinite(x);

@@ -85,6 +85,8 @@ const ASSERT_BUDGET = 900;
 const consumers = [
   ['isNull', false, GUARD_BUDGET], ['isNil', false, GUARD_BUDGET], ['isString', false, GUARD_BUDGET],
   ['isObject', false, GUARD_BUDGET], ['isPlainObject', false, GUARD_BUDGET], ['isFiniteNumber', false, GUARD_BUDGET],
+  ['isRecordLike', false, GUARD_BUDGET], ['isSafeInteger', false, GUARD_BUDGET],
+  ['assertRecordLike', false, ASSERT_BUDGET], ['assertSafeInteger', false, ASSERT_BUDGET],
   ['isMap', false, GUARD_BUDGET], ['isHtmlElement', false, GUARD_BUDGET], ['isContentEditable', false, GUARD_BUDGET],
   ['isIntlCollator', false, GUARD_BUDGET],
   // 0.4.0 ecosystem-name aliases: same budget as the guard they alias.

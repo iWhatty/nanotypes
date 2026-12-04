@@ -23,7 +23,7 @@ const fileName = `${root}/__declarationEmit__.ts`;
 const source = `
 import {
   isFiniteNumber, isInteger, isPositiveNumber, isNonEmptyString, isTruthy,
-  isContentEditable, isFunc, isArray, isObject, isObjectLoose, isNumberSafe,
+  isContentEditable, isFunc, isArray, isObject, isObjectLoose, isNumberSafe, isRecordLike, isSafeInteger,
 } from './dist/index.js';
 class Widget { size = 1; }
 export const finite = (x: unknown) => (isFiniteNumber(x) ? x : 0);
@@ -43,6 +43,8 @@ export const callable = (x: object) => (isFunc(x) ? x : null);
 export const list = (x: unknown) => (isArray(x) ? x : []);
 export const record = (x: { a: 1 } | string[]) => (isObject(x) ? x : null);
 export const loose = (x: unknown) => (isObjectLoose(x) ? x : null);
+export const recordLike = (x: unknown) => (isRecordLike(x) ? x : null);
+export const safeInteger = (x: number) => (isSafeInteger(x) ? x : null);
 `;
 const options = {
   strict: true, declaration: true, emitDeclarationOnly: true, target: ts.ScriptTarget.ES2022,

@@ -56,6 +56,8 @@ export type NumberSafe = number & Brand<'numberSafe'>;
 export type FiniteNumber = number & Brand<'numberSafe' | 'finite'>;
 /** An integer (so finite, not `NaN`): what `isInteger` verified. */
 export type Integer = number & Brand<'numberSafe' | 'finite' | 'integer'>;
+/** An integer between Number.MIN_SAFE_INTEGER and Number.MAX_SAFE_INTEGER, inclusive. */
+export type SafeInteger = number & Brand<'numberSafe' | 'finite' | 'integer' | 'safeInteger'>;
 /** A number greater than 0 (Infinity allowed, `NaN` not): what `isPositiveNumber` verified. */
 export type PositiveNumber = number & Brand<'numberSafe' | 'positive'>;
 /** A number less than 0 (-Infinity allowed, `NaN` not): what `isNegativeNumber` verified. */
@@ -248,6 +250,8 @@ export function isNil(x: unknown): x is null;
 export function isObject<T>(x: T): x is ObjectPart<T>;
 /** Same function as `isObject` (not lodash's `isObject`). */
 export function isObj<T>(x: T): x is ObjectPart<T>;
+/** Same check as `isObject`, with string-keyed field reads typed as `unknown`. */
+export function isRecordLike<T>(x: T): x is ObjectPart<T> & Record<string, unknown>;
 /**
  * @deprecated Use `isPlainObject`, which decides by prototype and runs none
  * of the value's code. This one reads `Symbol.toStringTag` (a getter or a
@@ -318,6 +322,8 @@ export function isPositiveNumber<T>(x: T): x is Refined<T, number, 'numberSafe' 
 export function isNegativeNumber<T>(x: T): x is Refined<T, number, 'numberSafe' | 'negative'>;
 /** `Number.isInteger` (no coercion). A `number` input narrows to the branded `Integer` (also a `FiniteNumber`); `unknown` / `any` to `number`. */
 export function isInteger<T>(x: T): x is Refined<T, number, 'numberSafe' | 'finite' | 'integer'>;
+/** `Number.isSafeInteger` without coercion. Narrows typed numbers to `SafeInteger`. */
+export function isSafeInteger<T>(x: T): x is Refined<T, number, 'numberSafe' | 'finite' | 'integer' | 'safeInteger'>;
 /**
  * A number that is not `NaN` or +/-`Infinity` (`Number.isFinite`; no
  * coercion). A `number` input narrows to the branded `FiniteNumber`, so
@@ -429,6 +435,8 @@ export function assertNull(x: unknown): asserts x is null;
 export function assertNil(x: unknown): asserts x is null;
 export function assertObject<T>(x: T): asserts x is ObjectPart<T>;
 export function assertObj<T>(x: T): asserts x is ObjectPart<T>;
+/** Same check as `assertObject`, with string-keyed field reads typed as `unknown`. */
+export function assertRecordLike<T>(x: T): asserts x is ObjectPart<T> & Record<string, unknown>;
 /**
  * @deprecated Use `assertPlainObject` (see `isObjectStrict` for how the
  * answers differ). Kept, unchanged; message "Expected objectStrict".
@@ -448,6 +456,7 @@ export function assertNonEmptyString(x: unknown): asserts x is string;
 export function assertPositiveNumber(x: unknown): asserts x is number;
 export function assertNegativeNumber(x: unknown): asserts x is number;
 export function assertInteger(x: unknown): asserts x is number;
+export function assertSafeInteger(x: unknown): asserts x is number;
 export function assertFiniteNumber(x: unknown): asserts x is number;
 /** @deprecated Use `assertFiniteNumber`. Same check; message "Expected finite". */
 export function assertFinite(x: unknown): asserts x is number;
@@ -604,6 +613,8 @@ export interface IsNamespace {
    * "not an array" cannot be verified (0.3.1). Never throws, reads no property.
    */
   object<T>(x: T): x is ObjectPart<T>;
+  /** Same check as `is.object`, with string-keyed field reads typed as `unknown`. */
+  recordLike<T>(x: T): x is ObjectPart<T> & Record<string, unknown>;
   /**
    * @deprecated Use `is.plainObject`, which runs none of the value's code (see
    * `isObjectStrict` for how the answers differ). Reads `Symbol.toStringTag`.
@@ -630,6 +641,7 @@ export interface IsNamespace {
   positiveNumber<T>(x: T): x is Refined<T, number, 'numberSafe' | 'positive'>;
   negativeNumber<T>(x: T): x is Refined<T, number, 'numberSafe' | 'negative'>;
   integer<T>(x: T): x is Refined<T, number, 'numberSafe' | 'finite' | 'integer'>;
+  safeInteger<T>(x: T): x is Refined<T, number, 'numberSafe' | 'finite' | 'integer' | 'safeInteger'>;
   finite<T>(x: T): x is Refined<T, number, 'numberSafe' | 'finite'>;
   finiteNumber<T>(x: T): x is Refined<T, number, 'numberSafe' | 'finite'>;
   bigInt64Array(x: unknown): x is BigInt64Array;
@@ -678,6 +690,7 @@ export interface AssertTypeNamespace {
   numberSafe(x: unknown): asserts x is number;
   object<T>(x: T): asserts x is ObjectPart<T>;
   obj<T>(x: T): asserts x is ObjectPart<T>;
+  recordLike<T>(x: T): asserts x is ObjectPart<T> & Record<string, unknown>;
   /** Throws unless `x` is neither `null` nor `undefined`. */
   defined<T>(x: T | null | undefined): asserts x is T;
   /** Same function as `assertType.defined` (remeda's `isNonNullish` name). */
@@ -715,6 +728,7 @@ export interface AssertTypeNamespace {
   positiveNumber(x: unknown): asserts x is number;
   negativeNumber(x: unknown): asserts x is number;
   integer(x: unknown): asserts x is number;
+  safeInteger(x: unknown): asserts x is number;
   finite(x: unknown): asserts x is number;
   finiteNumber(x: unknown): asserts x is number;
   arrayBuffer(x: unknown): asserts x is ArrayBuffer;

@@ -19,6 +19,7 @@ import {
   assertInteger,
   assertNonEmptyString,
   assertPositiveNumber,
+  assertSafeInteger,
   assertTruthy,
   assertType,
   is,
@@ -30,6 +31,7 @@ import {
   isNonEmptyString,
   isNumberSafe,
   isPositiveNumber,
+  isSafeInteger,
   isTruthy,
   type ContentEditableElement,
   type FiniteNumber,
@@ -38,6 +40,7 @@ import {
   type NonEmptyString,
   type NumberSafe,
   type PositiveNumber,
+  type SafeInteger,
   brand,
   type ArrayPart,
   type Brand,
@@ -52,6 +55,24 @@ type IfStrict<S, L> = StrictNulls extends true ? S : L;
 
 const takesNumber = (n: number): number => n;
 const takesString = (s: string): string => s;
+
+declare const candidateCount: number;
+if (isSafeInteger(candidateCount)) {
+  expectType<Equal<typeof candidateCount, SafeInteger>>();
+  const integer: Integer = candidateCount;
+  takesNumber(integer);
+} else {
+  expectType<Equal<typeof candidateCount, number>>();
+}
+
+declare const unknownCount: unknown;
+if (is.safeInteger(unknownCount)) expectType<Equal<typeof unknownCount, number>>();
+declare const assertCount: unknown;
+assertSafeInteger(assertCount);
+expectType<Equal<typeof assertCount, number>>();
+declare const namespaceAssertCount: unknown;
+assertType.safeInteger(namespaceAssertCount);
+expectType<Equal<typeof namespaceAssertCount, number>>();
 
 // --- else branch of an input typed `number` keeps `number` (was `never`) ---
 declare const n1: number;

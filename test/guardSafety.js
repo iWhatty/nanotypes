@@ -140,6 +140,8 @@ const FAMILY_FORMS = {
 // Ecosystem-name aliases (0.4.0, docs/DESIGN.md P1, P6, P9): [canonical,
 // alias]. Each must be the same function in every form.
 const ALIASES = [
+  ['isObject', 'isRecordLike'],
+  ['assertObject', 'assertRecordLike'],
   ['isObjectLoose', 'isObjectLike'],
   ['assertObjectLoose', 'assertObjectLike'],
   ['isDefined', 'isNonNullish'],
@@ -397,6 +399,28 @@ export function runGuardSafety(label, mod, auto) {
     }
   }
   if (typeof mod.assertType.finiteNumber !== 'function') fail('assertType.finiteNumber missing');
+
+  // Safe integers use the native bounds without coercion.
+  const { isSafeInteger, assertSafeInteger } = mod;
+  if (typeof isSafeInteger !== 'function' || typeof assertSafeInteger !== 'function') {
+    fail('safe-integer guard and assert must be exported');
+  } else {
+    for (const entry of [mod, auto]) {
+      if (entry.is.safeInteger !== isSafeInteger || entry.assertType.safeInteger !== assertSafeInteger) {
+        fail('safe-integer namespace methods must match the named exports');
+      }
+    }
+    for (const value of [0, -0, Number.MIN_SAFE_INTEGER, Number.MAX_SAFE_INTEGER, -(2 ** 53), 2 ** 53,
+      1.25, NaN, -Infinity, Infinity, '1', 1n, Object(1)]) {
+      const expected = Number.isSafeInteger(value);
+      if (isSafeInteger(value) !== expected) fail(`wrong safe-integer result for ${String(value)}`);
+      let error;
+      try { assertSafeInteger(value); } catch (caught) { error = caught; }
+      if (expected ? error !== undefined : !(error instanceof TypeError)) {
+        fail(`wrong safe-integer assertion for ${String(value)}`);
+      }
+    }
+  }
 
   // 5. Constructor looked up at call time: a global installed after import
   // (jsdom, polyfills) is seen, and removing it returns false again.
