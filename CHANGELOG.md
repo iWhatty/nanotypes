@@ -2,7 +2,7 @@
 
 What changed for people using the package, per release. Entries before 0.2.2 were reconstructed from git history. `docs/DESIGN.md` in the repo explains the decisions behind 0.3 and 0.4.
 
-## Unreleased
+## 0.5.0 — 2026-12-05
 
 - `isRecordLike` uses the same check as `isObject` and narrows unknown input so string-keyed fields can be read as `unknown`. Also available as `assertRecordLike` and on the namespaces.
 - `isSafeInteger` checks the native safe-integer range without coercion. Includes `assertSafeInteger`, namespace forms, and the `SafeInteger` type.
