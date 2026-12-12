@@ -2,7 +2,8 @@
 
 [![npm](https://badgen.net/npm/v/nanotypes)](https://www.npmjs.com/package/nanotypes)
 [![downloads](https://badgen.net/npm/dm/nanotypes)](https://www.npmjs.com/package/nanotypes)
-[![license](https://badgen.net/static/license/AGPL-3.0%20%2B%20terms/blue)](https://github.com/iWhatty/nanotypes/blob/main/LICENSE)
+[![bundle size](https://deno.bundlejs.com/?q=nanotypes&badge)](https://bundlejs.com/?q=nanotypes)
+[![license: source-available](https://badgen.net/static/license/source-available/blue)](https://github.com/iWhatty/nanotypes/blob/main/LICENSE)
 [![stars](https://badgen.net/github/stars/iWhatty/nanotypes)](https://github.com/iWhatty/nanotypes)
 [![types](https://badgen.net/npm/types/nanotypes)](https://www.npmjs.com/package/nanotypes)
 
@@ -368,4 +369,7 @@ nanotypes is designed as a lightweight guard layer, not a schema system.
 
 ## License
 
-Licensed under AGPL-3.0 with WATT3D Additional Terms. See [LICENSE](./LICENSE) and [ADDITIONAL_TERMS.md](./ADDITIONAL_TERMS.md). Commercial AI/model-training use requires compliance with those terms or a separate WATT3D license. © WATT3D.
+Source-available under the WATT3D Source License (AGPL-3.0 with Additional Terms).
+See [LICENSE](https://github.com/iWhatty/nanotypes/blob/main/LICENSE) and
+[ADDITIONAL_TERMS.md](https://github.com/iWhatty/nanotypes/blob/main/ADDITIONAL_TERMS.md)
+for the full terms. © WATT3D.
