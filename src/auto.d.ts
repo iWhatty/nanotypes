@@ -5,4 +5,4 @@
 // statically-declared surface, so the types here match `index.d.ts`
 // exactly. Extra runtime guards need a local type assertion or declaration.
 
-export * from './index';
+export * from './index.js';

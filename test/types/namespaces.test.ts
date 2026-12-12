@@ -1,6 +1,6 @@
 // Every named guard/assert must also be declared on both namespaces.
-import * as mod from '../../dist/index.js';
-import { is as autoIs, assertType as autoAssertType } from '../../dist/auto.js';
+import * as mod from 'nanotypes';
+import { is as autoIs, assertType as autoAssertType } from 'nanotypes/auto';
 
 type GuardKeys = keyof typeof mod extends infer K
   ? K extends `is${infer Name}` ? Uncapitalize<Name> : never : never;
