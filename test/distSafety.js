@@ -17,6 +17,8 @@
 //    regressions), and stays under a byte budget (minified, esbuild). Before
 //    0.3.0 every single-guard import carried ~60 module-level feature checks
 //    from guards.js: ~2.1 KB minified.
+// 6. The public entries load the built files and /auto re-exports each named
+//    guard, assertion and helper declared by the default entry.
 // Run after `npm run build`.
 import { build } from 'esbuild';
 import { readdirSync, readFileSync } from 'fs';
@@ -63,10 +65,14 @@ for (const c of cases) {
 }
 
 const { runNullChecks } = await import('./nullChecks.js');
-const [distIndex, distAuto] = await Promise.all([
-  import(pathToFileURL(join(dist, 'index.js')).href),
-  import(pathToFileURL(join(dist, 'auto.js')).href),
-]);
+const [distIndex, distAuto] = await Promise.all([import('nanotypes'), import('nanotypes/auto')]);
+if (distIndex !== await import('../dist/index.js')) fail('nanotypes must load dist/index.js');
+if (distAuto !== await import('../dist/auto.js')) fail('nanotypes/auto must load dist/auto.js');
+// Only the two namespaces are rebuilt to include discovered globals.
+for (const [name, value] of Object.entries(distIndex)) {
+  if (name === 'is' || name === 'assertType') continue;
+  if (distAuto[name] !== value) fail(`nanotypes/auto must re-export ${name}`);
+}
 failures += runNullChecks('dist', distIndex, distAuto);
 const { runGuardSafety } = await import('./guardSafety.js');
 failures += runGuardSafety('dist', distIndex, distAuto);
