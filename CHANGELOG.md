@@ -2,7 +2,7 @@
 
 What changed for people using the package, per release. Entries before 0.2.2 were reconstructed from git history. `docs/DESIGN.md` in the repo explains the decisions behind 0.3 and 0.4.
 
-## Unreleased
+## 0.5.1 — 2026-12-12
 
 - TypeScript projects using NodeNext can import guards and assertions from `nanotypes/auto`.
 
